@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Story Professors</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--page:#eef0f4;--card:#fff;--ink:#1c2230;--soft:#596275;--line:#d5d9e2;--fill:#f3f5f8;--accent:#234e8c;--on:#fff;--bad:#b0322b;--add:#d3eedb;--del:#f6d9d6;--gold:#d99a1c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#12151c;--card:#1b202a;--ink:#eceff5;--soft:#a3adbf;--line:#323a48;--fill:#252c38;--accent:#8db7f2;--on:#10151e;--bad:#ff9d93;--add:#1f4a30;--del:#57302d;--gold:#f0b840}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:18px 20px 60px}
+h1{font:700 28px/1.2 Georgia,serif;margin:0}h2{font:700 20px/1.3 Georgia,serif;margin:0 0 10px}
+.soft{color:var(--soft)}.small{font-size:14px}
+button,select,input[type=text],textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;min-width:90px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}.head>:last-child{margin-left:auto}
+#home{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+#home label{display:block}.field{margin-bottom:14px}.field>label,.field>b{font-weight:600;margin-bottom:4px;display:block}
+.field input[type=text],textarea{width:100%}textarea{min-height:300px;resize:vertical;font:17px/1.6 Georgia,serif}
+.tick{display:flex!important;gap:10px;align-items:flex-start;padding:6px 0}.tick input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--accent)}
+.adult{border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.bad{color:var(--bad);font-weight:600}
+.past button{display:block;width:100%;text-align:left;margin-bottom:6px}
+#stage{position:relative;border-radius:12px;overflow:hidden;background:#33403c}
+#stage svg{display:block;width:100%}
+#say{position:relative;min-height:112px;margin:12px 0;display:flex;flex-direction:column;justify-content:center;font-size:18px;overflow-wrap:anywhere}
+#say::before{content:"";position:absolute;top:-9px;left:calc(var(--at,50%) - 9px);width:16px;height:16px;background:var(--card);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg);transition:left .3s}
+#say.wide::before{display:none}
+.controls{position:sticky;top:0;z-index:5;background:var(--page);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}
+#seek{flex:1;min-width:120px;accent-color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{padding:4px 12px;min-height:36px}.tabs [aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#text{font:17px/1.65 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+ins{background:var(--add);text-decoration:none;border-radius:3px}del{background:var(--del);border-radius:3px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}tr:first-child>*{border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.note{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.note:first-child{border:0}
+/* the lecture hall */
+.prof text{font:600 15px system-ui;fill:#fff;text-anchor:middle}.prof .sub{font-weight:400;font-size:12px;fill:#e5dccb}
+.bodyg{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.mouth-open{opacity:0}.talking .mouth-open{animation:talk .32s steps(2) infinite}.talking .mouth{opacity:0}
+.talking .bodyg{animation:lean .9s ease-in-out infinite}
+.pen{opacity:0}.writing .pen{opacity:1;animation:write .5s ease-in-out infinite alternate}
+.writing .headg{transform:translateY(5px) rotate(3deg)}.headg{transition:transform .4s;transform-box:fill-box;transform-origin:50% 100%}
+.sign{transform:translateY(90px);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.6,1),opacity .2s}.sign.up{transform:none;opacity:1}
+.sign rect{fill:#fff;stroke:#1c2230;stroke-width:2}.sign .big{font:700 26px Georgia,serif;fill:#1c2230}.sign .cap{font:600 11px system-ui;fill:#1c2230}
+.cup{animation:bounce 1s ease-in-out infinite alternate}
+.quiet .bodyg{opacity:.55}
+@keyframes breathe{50%{transform:scaleY(1.012)}}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes talk{to{opacity:1}}@keyframes lean{50%{transform:rotate(1.6deg) translateY(-2px)}}@keyframes write{from{transform:translate(-6px,0)}to{transform:translate(8px,2px)}}@keyframes bounce{to{transform:translateY(-8px)}}
+@media(max-width:900px){#home,.cols{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.talking .mouth-open{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><h1>The Story Professors</h1><span id="status" class="soft" role="status"></span><button id="new" hidden>New story</button></div>
+
+<div id="home" hidden>
+<form id="form" class="card">
+<div class="field"><label for="title">Title</label><input id="title" type="text" maxlength="100"></div>
+<div class="field"><label for="story">Your story</label><textarea id="story" aria-describedby="count"></textarea><div id="count" class="small soft"></div></div>
+<div class="field"><label for="bold">How much may the professors change?</label><select id="bold"><option value="polish">A light polish: keep my plot and ending</option><option value="improve" selected>Improve it with some imagination</option><option value="reimagine">Reimagine it boldly</option></select></div>
+<div class="field adult"><label class="tick"><input id="mature" type="checkbox"><span><b>I am 18 or older, and my story may contain mature content.</b><br><span class="small soft">Allows strong language, violence and adult sexual themes. Never allowed: sexual content involving anyone under 18, or about a real person.</span></span></label></div>
+<p id="problem" class="bad" role="alert" hidden></p>
+<button class="main">Start the contest</button>
+</form>
+<div class="stack">
+<section class="card"><h2>The panel</h2><p class="small soft" style="margin-top:0">Choose 3 to 5 professors.</p><div id="panel"></div><p id="where" class="small soft" style="margin-bottom:0"></p></section>
+<section class="card past"><h2>Past contests</h2><div id="past"></div></section>
+</div>
+</div>
+
+<div id="gate" class="card" hidden><h2>This contest is for adults</h2><p>The writer marked this story as having mature content.</p><button id="enter" class="main">I am 18 or older, show it</button></div>
+
+<div id="watch" hidden>
+<div id="stage"></div>
+<div id="say" class="card" aria-live="polite"></div>
+<div class="controls"><button id="prev" aria-label="Back one step">◀</button><button id="play" class="main">Play</button><button id="next" aria-label="Forward one step">▶</button><input id="seek" type="range" min="1" aria-label="Position in the contest"><select id="speed" aria-label="Speed"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value=".4">Fast</option></select><button id="stop" hidden>Stop contest</button></div>
+<div class="cols">
+<section class="card"><h2>The stories</h2><div id="tabs" class="tabs"></div><div id="meta"></div><label id="difflabel" class="tick"><input id="diff" type="checkbox" checked><span>Show what changed from the original</span></label><div id="text"></div></section>
+<div class="stack"><section class="card" id="boardcard"><h2>Scoreboard</h2><div id="board" class="scroll"></div></section><section class="card"><h2>What was said</h2><div id="notes"></div></section></div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==''));return e};
+let S=null,G=null,name='',step=1,timer=null,polling=null,picked='',okAdult='';
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const profs=()=>G.events[0].professors,prof=id=>profs().find(p=>p.id===id);
+const short=id=>id==='original'?'Original':prof(id).name.replace('Prof. ','');
+const vname=id=>id==='original'?'the original':prof(id).name+'’s version';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- the stage: drawn from the look settings in professors.json ---------- */
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+function person(p){
+  const s=hex(p.look.skin),h=hex(p.look.hair),c=hex(p.look.coat);
+  const back={long:`<path d="M-31 -132q0-36 31-36t31 36v52h-62z" fill="${h}"/>`,bob:`<path d="M-32 -130q0-38 32-38t32 38v28h-64z" fill="${h}"/>`,bun:`<circle cy="-176" r="13" fill="${h}"/>`,puff:`<circle cy="-146" r="38" fill="${h}"/>`}[p.look.style]||'';
+  const top=p.look.style==='side'?`<path d="M-27 -128q-4-34 24-36 34-2 30 36-6-16-20-20-18 8-34 20z" fill="${h}"/>`:`<path d="M-27 -128q-2-36 27-36t27 36q-9-17-27-17t-27 17z" fill="${h}"/>`;
+  const beard=p.look.style==='beard'?`<path d="M-26 -124q0 38 26 38t26-38q-6 13-26 13t-26-13z" fill="${h}"/>`:'';
+  const light=p.look.style==='beard'?'#fff':'#6b2c22';
+  const glasses=p.look.glasses?'<g fill="none" stroke="#222b38" stroke-width="2"><circle cx="-10" cy="-125" r="7.5"/><circle cx="10" cy="-125" r="7.5"/><path d="M-2.5 -125h5"/></g>':'';
+  return `<g class="bodyg"><path d="M-56 2q0-74 56-74t56 74z" fill="${c}"/><path d="M-15 -72l15 26 15-26z" fill="#fff"/><path d="M-4 -56h8l3 30-7 8-7-8z" fill="#8f2438"/>
+  <g class="headg">${back}<rect x="-8" y="-94" width="16" height="24" rx="6" fill="${s}"/><ellipse cy="-124" rx="26" ry="31" fill="${s}"/>${top}${beard}<g class="eyes" fill="#1c2230"><circle cx="-10" cy="-125" r="3"/><circle cx="10" cy="-125" r="3"/></g>${glasses}<path class="mouth" d="M-7 -107q7 5 14 0" fill="none" stroke="${light}" stroke-width="2.5" stroke-linecap="round"/><ellipse class="mouth-open" cy="-105" rx="6" ry="5" fill="#5a1d1d"/></g></g>
+  <g class="pen"><ellipse cx="22" cy="-3" rx="9" ry="7" fill="${s}"/><path d="M24 -4l14-34 5 2-13 34z" fill="#f2d06b"/></g>`}
+const X=i=>550+(i-(profs().length-1)/2)*(1000/profs().length);
+const NS='http://www.w3.org/2000/svg';
+function buildStage(){
+  const win=x=>`<rect x="${x}" y="34" width="120" height="180" rx="60" fill="#9cc3d8"/><path d="M${x+60} 34v180M${x} 124h120" stroke="#e6ddcd" stroke-width="6"/><rect x="${x}" y="34" width="120" height="180" rx="60" fill="none" stroke="#e6ddcd" stroke-width="8"/>`;
+  $('stage').innerHTML=`<svg viewBox="0 0 1100 470" role="img" aria-label="Professors at a long desk in a lecture hall"><rect width="1100" height="470" fill="#40524d"/><rect y="250" width="1100" height="220" fill="#33403c"/>${win(60)}${win(920)}
+  <rect x="235" y="26" width="630" height="128" rx="6" fill="#1f3029" stroke="#9a7447" stroke-width="10"/><text id="b1" x="550" y="84" text-anchor="middle" fill="#fff" style="font:700 34px Georgia,serif"></text><text id="b2" x="550" y="122" text-anchor="middle" fill="#d5e2da" style="font:17px system-ui"></text>
+  <g id="cast"></g><g id="signs"></g><g id="fly"></g></svg>`;
+  $('cast').innerHTML=profs().map((p,i)=>`<g class="prof" transform="translate(${X(i)} 385)"></g>`).join('')+'<rect x="20" y="385" width="1060" height="14" rx="4" fill="#b28554"/><rect x="34" y="399" width="1032" height="71" fill="#7b5633"/>';
+  const tags=[];
+  document.querySelectorAll('.prof').forEach((g,i)=>{const p=profs()[i];g.innerHTML=person(p);g.dataset.id=p.id;
+    const t=document.createElementNS(NS,'g');t.setAttribute('class','prof');t.setAttribute('transform',`translate(${X(i)} 0)`);t.innerHTML='<text y="428"></text><text class="sub" y="448"></text>';t.children[0].textContent=p.name;t.children[1].textContent=p.teaches;tags.push(t)});
+  $('cast').append(...tags);
+  $('signs').innerHTML=profs().map((p,i)=>`<g transform="translate(${X(i)} 176)"><g class="sign" data-id="${p.id}"><rect x="-44" y="-8" width="88" height="50" rx="6"/><text class="big" y="20" text-anchor="middle"></text><text class="cap" y="35" text-anchor="middle"></text></g></g>`).join('');
+}
+function fly(pairs){ // paper sheets move from one place to another
+  if(calm())return;const box=$('fly');
+  pairs.forEach(([x1,y1,x2,y2],i)=>{const g=document.createElementNS(NS,'g');g.innerHTML='<rect x="-17" y="-22" width="34" height="44" rx="2" fill="#fff" stroke="#aab"/><path d="M-10 -12h20M-10 -4h20M-10 4h20M-10 12h12" stroke="#8a93a5" stroke-width="2"/>';box.append(g);
+    const mx=(x1+x2)/2,my=Math.min(y1,y2)-110,at=(x,y,r)=>`translate(${x}px,${y}px) rotate(${r}deg)`;
+    g.animate([{transform:at(x1,y1,0)},{transform:at(mx,my,160),offset:.5},{transform:at(x2,y2,360)}],{duration:1500,delay:i*130,easing:'ease-in-out',fill:'both'}).onfinish=()=>g.remove()})}
+function confetti(){
+  if(calm())return;const box=$('fly'),cols=['#f0b840','#e0567a','#5aa9e6','#6cc08b','#fff'];
+  for(let i=0;i<70;i++){const r=document.createElementNS(NS,'rect');r.setAttribute('width',8);r.setAttribute('height',12);r.setAttribute('fill',cols[i%5]);box.append(r);
+    const x=Math.random()*1100;r.animate([{transform:`translate(${x}px,-20px) rotate(0)`},{transform:`translate(${x+Math.random()*160-80}px,490px) rotate(${Math.random()*900}deg)`}],{duration:2200+Math.random()*2200,delay:Math.random()*900,fill:'both'}).onfinish=()=>r.remove()}}
+
+/* ---------- showing one moment of the contest ---------- */
+function state(){
+  const shown=G.events.slice(0,step),now=shown[shown.length-1],st={shown,now,day:null,first:{},versions:{},reviews:{},votes:{},table:null,out:new Set()};
+  for(const e of shown){
+    if(e.type==='start')st.versions.original={title:e.title,text:e.story,changes:[]};
+    if(e.type==='day')st.day=e;
+    if(e.type==='mark'&&e.result)st.first[e.who]=e.result;
+    if(e.type==='rewrite'){if(e.result&&e.result.text)st.versions[e.who]=e.result;else st.out.add(e.who)}
+    if(e.type==='review'&&e.result)st.reviews[e.who]=e.result;
+    if(e.type==='removed')delete st.versions[e.version];
+    if(e.type==='board'||e.type==='winner')st.table=e.table;
+    if(e.type==='vote'&&e.vote)st.votes[e.who]=e.vote;
+  }
+  return st}
+function render(moved){
+  const st=state(),{now,shown}=st,n=st.day?st.day.n:0,after=t=>new Set(shown.filter(e=>e.type===t).map(e=>e.who));
+  $('seek').max=G.events.length;$('seek').value=step;$('prev').disabled=step<=1;$('next').disabled=step>=G.events.length;
+  $('seek').setAttribute('aria-valuetext',st.day?st.day.title:'Start');
+  $('status').textContent=G.live?(step>=G.events.length?'Live: the professors are working':'Live'):G.done?'':'This contest did not finish';
+  $('stop').hidden=!G.live;
+  $('b1').textContent=now.type==='winner'?'We have a winner':st.day?(n<5?`Day ${n}: ${st.day.title}`:st.day.title):'Welcome, professors';
+  const marked=after('mark'),written=after('rewrite'),read=after('review'),voted=after('vote');
+  const wait=(set,verb)=>`${set.size} of ${profs().length} ${verb}`;
+  $('b2').textContent=[G.events[0].mature?'18+ contest':'A story contest',wait(marked,'have marked it'),wait(written,'have finished writing'),wait(read,'have marked the versions'),'Best argument may change minds',wait(voted,'have voted')][n]||'';
+  document.querySelectorAll('.prof[data-id]').forEach(g=>{const id=g.dataset.id;
+    const busy=(n===1&&!marked.has(id))||(n===2&&!written.has(id))||(n===3&&!read.has(id));
+    g.classList.toggle('writing',busy&&!['winner','stopped'].includes(now.type));
+    g.classList.toggle('talking',['mark','rewrite','talk','vote'].includes(now.type)&&now.who===id&&!!(now.result||now.say))});
+  document.querySelectorAll('.sign').forEach(s=>{const id=s.dataset.id;let big='',cp='';
+    if(now.type==='winner'){big=id===now.version?'🏆':'';cp=big?'WINNER':''}
+    else if(n===1&&st.first[id]){big=st.first[id].total.toFixed(1);cp='OUT OF 10'}
+    else if(n===3&&st.table&&st.table[id]&&st.table[id].average!=null){big=st.table[id].average.toFixed(1);cp='AVERAGE'}
+    else if(n===5&&st.votes[id]){big='✓';cp=short(st.votes[id]).toUpperCase()}
+    s.classList.toggle('up',!!big);s.classList.toggle('cup',big==='🏆');if(big){s.children[1].textContent=big;s.children[2].textContent=cp}});
+  if(moved&&now.type==='day'){const xs=profs().map((_,i)=>X(i));
+    if(n===1)fly(xs.map(x=>[550,100,x,372]));if(n===3)fly(xs.map((x,i)=>[x,372,xs[(i+1)%xs.length],372]))}
+  if(moved&&now.type==='winner')confetti();
+  speech(st);reader(st,moved);board(st);notes(st)}
+function line(e,st){ // one event in words: [speaker id, heading, text]
+  const miss=e.error?'gave no usable answer, so sits this one out.':'';
+  if(e.type==='start')return['','Welcome',`${e.professors.length} professors are about to read “${e.title}”.`];
+  if(e.type==='day')return['',e.n<5?`Day ${e.n}: ${e.title}`:e.title,e.text];
+  if(e.type==='mark')return[e.who,e.result?`marks the original ${e.result.total} out of 10`:miss,e.result?e.result.comment:''];
+  if(e.type==='rewrite')return[e.who,!e.result?miss:e.result.declined?'chose not to rewrite this story':'has a new version',!e.result?'':e.result.declined||e.result.changes.join(' ')];
+  if(e.type==='review')return[e.who,e.result?'has marked every version':miss,e.result?Object.entries(e.result).filter(([v])=>st.versions[v]).map(([v,r])=>`${cap(short(v))}: ${r.total}.`).join(' '):''];
+  if(e.type==='removed')return['','A version was removed',`${cap(vname(e.version))} broke the content rules.`];
+  if(e.type==='board')return['','The marks are in','Each professor now holds up the average mark the others gave their version.'];
+  if(e.type==='talk')return[e.who,e.say?(e.to?`to ${prof(e.to).name}`:'to everyone'):miss,e.say];
+  if(e.type==='vote')return[e.who,e.vote?`votes for ${vname(e.vote)}`:miss,e.say];
+  if(e.type==='winner')return['',`The winner is ${vname(e.version)}`,Object.entries(e.votes).filter(v=>v[1]).sort((a,b)=>b[1]-a[1]).map(([v,k])=>`${short(v)}: ${k} vote${k>1?'s':''}`).join(', ')+'.'+(e.tie?' The votes were tied, so the blind marks decided it.':'')];
+  return['','The contest stopped',e.reason]}
+function speech(st){const[who,head,text]=line(st.now,st),i=profs().findIndex(p=>p.id===who);
+  $('say').classList.toggle('wide',i<0);if(i>=0)$('say').style.setProperty('--at',X(i)/11+'%');
+  $('say').replaceChildren(el('div','small',el('b','',who?prof(who).name:head),who?` ${head}`:''),el('div','',text))}
+function reader(st,moved){
+  const ids=Object.keys(st.versions);
+  if(moved){const n=st.now;if(n.type==='rewrite'&&st.versions[n.who])picked=n.who;if(n.type==='winner')picked=n.version;if(n.type==='talk'&&st.versions[n.who])picked=n.who}
+  if(!ids.includes(picked))picked='original';
+  $('tabs').replaceChildren(...ids.map(v=>{const b=el('button','',short(v));b.type='button';b.setAttribute('aria-pressed',v===picked);b.onclick=()=>{picked=v;reader(state())};return b}));
+  const v=st.versions[picked],o=st.versions.original;$('difflabel').hidden=picked==='original';
+  $('meta').replaceChildren(el('b','',v.title),el('div','small soft',`${v.text.split(/\s+/).length} words`+(picked==='original'?'':`, rewritten by ${prof(picked).name}`)),...(v.changes.length?[el('ul','small',...v.changes.map(c=>el('li','',c)))]:[]));
+  const key=name+picked+$('diff').checked;if($('text').dataset.key===key)return;$('text').dataset.key=key;
+  $('text').replaceChildren(...(picked!=='original'&&$('diff').checked?diff(o.text,v.text):[v.text]))}
+function diff(a,b){ // word-by-word comparison (longest common subsequence)
+  const A=a.match(/\S+\s*/g)||[],B=b.match(/\S+\s*/g)||[],n=A.length,m=B.length,w=m+1,T=new Uint16Array((n+1)*w),same=(i,j)=>A[i].trim()===B[j].trim();
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i*w+j]=same(i,j)?T[(i+1)*w+j+1]+1:Math.max(T[(i+1)*w+j],T[i*w+j+1]);
+  const out=[];let i=0,j=0,kind='',buf='';const put=(k,s)=>{if(k!==kind){if(buf)out.push(kind?el(kind,'',buf):buf);buf='';kind=k}buf+=s};
+  while(i<n||j<m){if(i<n&&j<m&&same(i,j)){put('',B[j]);i++;j++}else if(i<n&&(j>=m||T[(i+1)*w+j]>=T[i*w+j+1]))put('del',A[i++].trimEnd()+' ');else put('ins',B[j++])}
+  put('end','');return out}
+function board(st){
+  const row=(t,...c)=>el('tr','',...c.map((x,i)=>el(t,i?'n':'',x==null?'–':String(x))));
+  if(st.table){const w=st.now.type==='winner'?st.now:null,ids=Object.keys(st.versions).sort((a,b)=>(st.table[b]||{better:-99}).better-(st.table[a]||{better:-99}).better);
+    $('board').replaceChildren(el('table','',row('th','Version','Average','Against original',...(w?['Votes']:[])),...ids.map(v=>{const t=st.table[v]||{};return row('td',(w&&w.version===v?'🏆 ':'')+short(v),t.average==null?null:t.average.toFixed(1),v==='original'?'–':t.better==null?null:(t.better>0?'+':t.better<0?'−':'')+Math.abs(t.better).toFixed(1),...(w?[w.votes[v]||0]:[]))})),
+      el('p','small soft','Marked without names. “Against original” is how much higher each reader marked the version than the original. Nobody marks their own.'));return}
+  const got=Object.entries(st.first),c=G.events[0].criteria;
+  $('board').replaceChildren(got.length?el('table','',row('th','The original',...Object.values(c),'Total'),...got.map(([p,r])=>row('td',short(p),...Object.keys(c).map(k=>r.marks[k]),r.total.toFixed(1)))):el('p','soft','No marks yet.'))}
+function notes(st){$('notes').replaceChildren(...st.shown.slice(1).reverse().map(e=>{const[who,head,text]=line(e,st);
+  const d=el('div','note',el('div','small',el('b','',who?prof(who).name:head),who?` ${head}`:''),text);
+  if(e.type==='review'&&e.result)d.append(...Object.entries(e.result).filter(([v])=>st.versions[v]).map(([v,r])=>el('div','small soft',`${short(v)}: ${r.comment}`)));
+  return d}));if(st.shown.length<2)$('notes').replaceChildren(el('p','soft','Nothing yet.'))}
+
+/* ---------- playback ---------- */
+function go(k){const n=Math.max(1,Math.min(G.events.length,k)),moved=n===step+1||n===1;step=n;render(moved)}
+function hold(){const e=G.events[step-1],t=line(e,state())[2]||'';return Math.max(2600,1500+t.split(' ').length*(e.type==='rewrite'?140:260))*$('speed').value}
+function halt(){clearTimeout(timer);timer=null;$('play').textContent='Play'}
+function tick(){timer=setTimeout(()=>{if(step<G.events.length)go(step+1);if(!G.live&&step>=G.events.length)return halt();tick()},hold())}
+function play(){if(timer)return halt();if(!G.live&&step>=G.events.length)go(1);$('play').textContent='Pause';tick()}
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const post=(u,d)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>r.json());
+function show(id){for(const x of['home','gate','watch'])$(x).hidden=x!==id;$('new').hidden=id==='home';if(id!=='watch')$('status').textContent=''}
+async function open_(n,adult){
+  halt();clearTimeout(polling);name=n;picked='';let g;
+  try{g=await get('/api/contest?name='+encodeURIComponent(n))}catch{return home()}
+  if(name!==n)return;if(!g.events.length){polling=setTimeout(()=>open_(n,adult),400);return}
+  G=g;history.replaceState(null,'','?contest='+encodeURIComponent(n));
+  if(G.events[0].mature&&!adult&&okAdult!==n){show('gate');$('enter').onclick=()=>open_(n,true);return}
+  okAdult=n;show('watch');buildStage();step=1;render(false);if(G.live)poll(n);play();scrollTo(0,0)}
+function poll(n){polling=setTimeout(async()=>{
+  try{const g=await get('/api/contest?name='+encodeURIComponent(n));if(name!==n)return;const more=g.events.length!==G.events.length||g.live!==G.live;G=g;if(more)render(false)}
+  catch{$('status').textContent='Lost contact. Is app.py still running in Terminal?'}
+  if(G.live)poll(n)},1000)}
+$('play').onclick=play;$('prev').onclick=()=>{halt();go(step-1)};$('next').onclick=()=>{halt();go(step+1)};
+$('seek').oninput=e=>{halt();go(+e.target.value)};$('speed').onchange=()=>{if(timer){halt();play()}};
+$('diff').onchange=()=>reader(state());$('stop').onclick=()=>{$('stop').disabled=true;post('/api/stop',{}).finally(()=>$('stop').disabled=false)};
+
+/* ---------- the entry form ---------- */
+function count(){const n=($('story').value.trim().match(/\S+/g)||[]).length;$('count').textContent=`${n} words. Between ${S.min} and ${S.max} are allowed.`}
+function where(){const on=S.professors.filter(p=>$('p-'+p.id).checked),has=k=>on.some(p=>p.provider===k),to=[has('claude')&&'Anthropic (Claude)',has('gemini')&&'Google (Gemini)'].filter(Boolean);
+  $('where').textContent=S.demo?'Demo mode: scripted professors, no AI is used.':to.length?`Your story will be sent to ${to.join(' and ')}. Those services have their own content rules and may decline explicit material. Choose only local professors to keep it on this computer.`:'All chosen professors run on this computer, so your story stays here.'}
+async function home(){
+  halt();clearTimeout(polling);name='';history.replaceState(null,'','/');S=await get('/api/setup');show('home');
+  if(!$('panel').childElementCount)$('panel').replaceChildren(...S.professors.map(p=>{const i=el('input');i.type='checkbox';i.id='p-'+p.id;i.checked=p.on;i.onchange=where;return el('label','tick',i,el('span','',el('b','',p.name),el('br'),el('span','small soft',`${p.teaches}. ${p.label}`)))}));
+  $('past').replaceChildren(...(S.running?[Object.assign(el('button','main','Watch the contest running now'),{onclick:()=>open_(S.running)})]:[]),...S.past.map(c=>{const b=el('button','',c.title,el('div','small soft',c.name.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d).*/,'$1-$2-$3 $4:$5')));b.type='button';b.onclick=()=>open_(c.name);return b}));
+  if(!S.past.length)$('past').append(el('p','soft','None yet.'));count();where()}
+$('story').oninput=count;$('new').onclick=home;
+$('form').onsubmit=async e=>{e.preventDefault();$('problem').hidden=true;
+  let r;try{r=await post('/api/start',{title:$('title').value,story:$('story').value,mature:$('mature').checked,boldness:$('bold').value,professors:S.professors.filter(p=>$('p-'+p.id).checked).map(p=>p.id)})}catch{r={problem:'Could not reach app.py. Is it still running in Terminal?'}}
+  if(r.problem){$('problem').textContent=r.problem;$('problem').hidden=false;return}open_(r.name,$('mature').checked)};
+const want=new URLSearchParams(location.search).get('contest');
+home().then(()=>{if(want)open_(want)});
+</script>
+</body>
+</html>

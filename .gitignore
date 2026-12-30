@@ -1,0 +1,4 @@
+__pycache__/
+.DS_Store
+# Contests hold your stories, so they stay on this computer
+runs/
