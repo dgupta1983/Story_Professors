@@ -47,3 +47,7 @@ only local professors, nothing leaves your computer. Contests are saved in `runs
 - `professors.json`: names, subjects, ways of talking, looks and which AI plays each one. Hair styles
   are `side`, `puff`, `bob`, `bun`, `beard` and `long`.
 - Top of `contest.py`: what is marked, story length, and how many times each professor speaks.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
